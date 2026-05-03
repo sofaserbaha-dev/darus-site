@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DARUS — Відгуки клієнтів</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:#f2f2f2;padding-top:74px;}
+
+.top-header{
+  position:fixed; top:0; left:0; right:0;
+  height:74px;
+  background:rgba(17,17,17,0.92);
+  backdrop-filter:blur(8px);
+  display:flex; align-items:center;
+  z-index:9999;
+}
+.top-header .inner{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  color:#fff;
+  font-weight:800;
+  font-size:18px;
+  text-transform:uppercase;
+}
+.nav-links{
+  display:flex;
+  gap:20px;
+}
+.nav-links a{
+  color:rgba(255,255,255,0.8);
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+}
+.nav-links a:hover, .nav-links a.active{color:#fff;}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+.header-phone{
+  color:rgba(255,255,255,0.85);
+  font-size:13px;
+}
+.cabinet-btn{
+  padding:8px 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.06);
+  color:#fff;
+  cursor:pointer;
+  text-decoration:none;
+  font-weight:600;
+  font-size:13px;
+}
+.cabinet-btn:hover{
+  background:rgba(255,255,255,0.12);
+}
+.mobile-menu-btn{
+  display:none;
+  background:transparent;
+  border:none;
+  color:#fff;
+  font-size:24px;
+  cursor:pointer;
+}
+.mobile-nav{
+  position:fixed;
+  top:74px;
+  left:-100%;
+  width:80%;
+  max-width:300px;
+  height:calc(100vh - 74px);
+  background:#111;
+  z-index:10000;
+  transition:0.3s;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.mobile-nav.active{left:0;}
+.mobile-nav a{
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:18px;
+  padding:12px;
+  border-radius:12px;
+}
+.mobile-nav a:hover{background:#8b0000;}
+.mobile-nav-overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  z-index:9999;
+  display:none;
+}
+@media (max-width:860px){
+  .nav-links{display:none;}
+  .mobile-menu-btn{display:block;}
+  .header-phone{display:none;}
+  .cabinet-btn span{display:none;}
+}
+@media (max-width:650px){
+  body{padding-top:60px;}
+  .top-header{height:60px;}
+  .mobile-nav{top:60px;height:calc(100vh - 60px);}
+  .reviews-hero{padding:40px 20px;}
+  .reviews-hero h1{font-size:28px;}
+  .reviews-grid{grid-template-columns:1fr;}
+  .review-form-container{padding:20px;}
+}
+
+.reviews-hero{
+  background:linear-gradient(135deg, #8b0000 0%, #6b0000 100%);
+  color:#fff;
+  text-align:center;
+  padding:60px 20px;
+}
+.reviews-hero h1{
+  font-size:42px;
+  font-weight:800;
+  margin-bottom:15px;
+}
+.reviews-section{
+  padding:50px 20px;
+  max-width:1200px;
+  margin:0 auto;
+}
+.reviews-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(350px, 1fr));
+  gap:30px;
+  margin-bottom:50px;
+}
+.review-card{
+  background:#fff;
+  border-radius:24px;
+  padding:25px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+.review-card:hover{transform:translateY(-5px);}
+.review-header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:15px;
+}
+.review-avatar{
+  width:60px;
+  height:60px;
+  background:#8b0000;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  color:#fff;
+}
+.review-info h4{
+  font-size:18px;
+  font-weight:800;
+}
+.review-info .car{
+  font-size:12px;
+  color:#8b0000;
+  font-weight:600;
+  margin-top:4px;
+}
+.review-stars{
+  color:#ffc107;
+  font-size:18px;
+  margin-bottom:15px;
+}
+.review-text{
+  font-size:15px;
+  line-height:1.55;
+  color:#444;
+  font-weight:500;
+  margin-bottom:15px;
+}
+.review-date{
+  font-size:11px;
+  color:#999;
+  border-top:1px solid #eee;
+  padding-top:12px;
+}
+.rating-summary{
+  background:#fff;
+  border-radius:24px;
+  padding:30px;
+  margin-bottom:40px;
+  text-align:center;
+}
+.rating-summary .big-rating{
+  font-size:54px;
+  font-weight:800;
+  color:#8b0000;
+}
+.rating-summary .stars{
+  font-size:24px;
+  color:#ffc107;
+  margin:10px 0;
+}
+.review-form-container{
+  background:#fff;
+  border-radius:24px;
+  padding:30px;
+  margin-top:30px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.08);
+}
+.review-form-container h3{
+  font-size:24px;
+  color:#8b0000;
+  margin-bottom:20px;
+  text-align:center;
+}
+.form-group{
+  margin-bottom:18px;
+}
+.form-group label{
+  display:block;
+  font-weight:700;
+  margin-bottom:8px;
+  color:#333;
+}
+.form-group input, .form-group select, .form-group textarea{
+  width:100%;
+  padding:12px 15px;
+  border-radius:14px;
+  border:1px solid #ddd;
+  font-size:15px;
+  font-family:'Montserrat',sans-serif;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus{
+  outline:none;
+  border-color:#8b0000;
+  box-shadow:0 0 0 3px rgba(139,0,0,0.1);
+}
+.form-group textarea{
+  resize:vertical;
+  min-height:100px;
+}
+.star-rating{
+  display:flex;
+  gap:10px;
+  font-size:30px;
+  cursor:pointer;
+}
+.star-rating span{
+  color:#ddd;
+  transition:0.2s;
+}
+.star-rating span:hover, .star-rating span.active{
+  color:#ffc107;
+}
+.btn-submit{
+  background:#8b0000;
+  color:#fff;
+  border:none;
+  padding:14px 25px;
+  border-radius:40px;
+  font-weight:800;
+  font-size:16px;
+  cursor:pointer;
+  width:100%;
+}
+.btn-submit:hover{
+  background:#a00000;
+}
+.footer{
+  background:#111;
+  color:#fff;
+  padding:30px;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="inner">
+    <div class="brand">DARUS</div>
+    <div class="nav-links">
+      <a href="index.html">Головна</a>
+      <a href="services.html">Послуги</a>
+      <a href="reviews.html" class="active">Відгуки</a>
+      <a href="career.html">Вакансії</a>
+    </div>
+    <div class="header-actions">
+      <div class="header-phone">📞 +380 (96) 094 45 80</div>
+      <a href="cabinet.html" class="cabinet-btn">👤 Кабінет</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html">🏠 Головна</a>
+  <a href="services.html">🔧 Послуги</a>
+  <a href="reviews.html">💬 Відгуки</a>
+  <a href="career.html">📢 Вакансії</a>
+  <a href="cabinet.html">👤 Кабінет</a>
+  <hr style="border-color:#333;">
+  <a href="tel:+380960944580">📞 +380 (96) 094 45 80</a>
+</div>
+<div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+
+<section class="reviews-hero">
+  <h1>💬 ВІДГУКИ НАШИХ КЛІЄНТІВ</h1>
+  <p>Понад 500 задоволених водіїв довіряють нам свої автомобілі</p>
+</section>
+
+<section class="reviews-section">
+  <div class="rating-summary" id="ratingSummary">
+    <div class="big-rating" id="avgRating">4.8 ⭐</div>
+    <div class="stars" id="avgStars">★★★★★</div>
+    <p id="reviewsCount">Середня оцінка на основі відгуків</p>
+  </div>
+
+  <div class="reviews-grid" id="reviewsGrid"></div>
+
+  <div class="review-form-container">
+    <h3>✍️ Залишити відгук</h3>
+    <form id="reviewForm">
+      <div class="form-group">
+        <label>Ваше ім'я</label>
+        <input type="text" id="reviewName" placeholder="Андрій Мельник" required>
+      </div>
+      <div class="form-group">
+        <label>Ваше авто (марка та модель)</label>
+        <input type="text" id="reviewCar" placeholder="Toyota Camry" required>
+      </div>
+      <div class="form-group">
+        <label>Оцінка</label>
+        <div class="star-rating" id="starRating">
+          <span data-value="1">☆</span>
+          <span data-value="2">☆</span>
+          <span data-value="3">☆</span>
+          <span data-value="4">☆</span>
+          <span data-value="5">☆</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ваш відгук</label>
+        <textarea id="reviewText" placeholder="Поділіться враженнями про нашу роботу..." required></textarea>
+      </div>
+      <button type="submit" class="btn-submit">📝 Надіслати відгук</button>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>📞 +380 (96) 094 45 80</p>
+  <p>📍 м. Запоріжжя, вул. Абрагама Коопа, 13А</p>
+</footer>
+
+<script>
+// ========== КЛЮЧ ДЛЯ ХРАНЕНИЯ ==========
+const REVIEWS_KEY = "darus_reviews";
+
+// ========== СТАНДАРТНЫЕ ОТЗЫВЫ ==========
+const defaultReviews = [
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Андрій Мельник", car: "Toyota Camry 2018", rating: 5, text: "Дуже задоволений роботою сервісу! Швидко, якісно та за адекватною ціною. Замінили масло та фільтри за 40 хвилин. Дякую майстру Сергію за професіоналізм!", date: "15 квітня 2026" },
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Оксана Петренко", car: "Volkswagen Passat", rating: 5, text: "Проводили комп'ютерну діагностику, знайшли помилку, яку інші не бачили. Майстер все детально пояснив. Ціни прозорі, рекомендую!", date: "3 квітня 2026" },
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Віталій Коваленко", car: "BMW X5", rating: 4, text: "Робив розвал-сходження та заміну стійок стабілізатора. Все зробили якісно, машина стала набагато краще тримати дорогу.", date: "25 березня 2026" },
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Тетяна Грищенко", car: "Hyundai Tucson", rating: 5, text: "Відмінне СТО! Заправляли кондиціонер, також зробили діагностику електрики. Ввічливий персонал, чиста зона очікування з кавою.", date: "12 березня 2026" },
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Микола Шевченко", car: "Skoda Octavia", rating: 5, text: "Дуже задоволений! Замінили гальмівні колодки та диски. Майстер Олег все швидко та професійно зробив.", date: "1 березня 2026" },
+  { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: "Ірина Мороз", car: "Renault Megane", rating: 5, text: "Дякую хлопцям за якісний ремонт! Проблема з двигуном турбувала кілька місяців, а тут за день знайшли причину та усунули.", date: "18 лютого 2026" }
+];
+
+// ========== ФУНКЦИИ ==========
+function getReviews() {
+  const saved = localStorage.getItem(REVIEWS_KEY);
+  if(saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if(Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    } catch(e) {}
+  }
+  return [...defaultReviews];
+}
+
+function saveReviews(reviews) {
+  localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+}
+
+function formatDate() {
+  const months = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  const d = new Date();
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function renderStars(rating) {
+  let stars = '';
+  for(let i = 1; i <= 5; i++) {
+    stars += i <= rating ? '★' : '☆';
+  }
+  return stars;
+}
+
+function getAvatarLetter(name) {
+  return name ? name.charAt(0).toUpperCase() : 'К';
+}
+
+function renderReviews() {
+  const reviews = getReviews();
+  const container = document.getElementById('reviewsGrid');
+  if(!container) return;
+
+  if(reviews.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:40px; color:#999;">Поки що немає відгуків. Будьте першим!</div>';
+  } else {
+    container.innerHTML = reviews.map(review => `
+      <div class="review-card" data-id="${review.id}">
+        <div class="review-header">
+          <div class="review-avatar">${escapeHtml(getAvatarLetter(review.name))}</div>
+          <div class="review-info">
+            <h4>${escapeHtml(review.name)}</h4>
+            <div class="car">${escapeHtml(review.car)}</div>
+          </div>
+        </div>
+        <div class="review-stars">${renderStars(review.rating)}</div>
+        <div class="review-text">"${escapeHtml(review.text)}"</div>
+        <div class="review-date">${escapeHtml(review.date)}</div>
+      </div>
+    `).join('');
+  }
+  updateRatingSummary();
+}
+
+function updateRatingSummary() {
+  const reviews = getReviews();
+  if(reviews.length === 0) {
+    document.getElementById('avgRating').textContent = '0 ⭐';
+    document.getElementById('avgStars').textContent = '☆☆☆☆☆';
+    document.getElementById('reviewsCount').textContent = 'Немає відгуків';
+    return;
+  }
+  const totalRating = reviews.reduce((sum, r) => sum + r.rating, 0);
+  const avg = totalRating / reviews.length;
+  const avgRounded = Math.round(avg * 10) / 10;
+  document.getElementById('avgRating').textContent = avgRounded + ' ⭐';
+  document.getElementById('avgStars').textContent = renderStars(Math.round(avg));
+  document.getElementById('reviewsCount').textContent = `Середня оцінка на основі ${reviews.length} ${reviews.length === 1 ? 'відгуку' : 'відгуків'}`;
+}
+
+function addReview(name, car, rating, text) {
+  const reviews = getReviews();
+  const newReview = {
+    id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(),
+    name: name.trim(),
+    car: car.trim(),
+    rating: parseInt(rating),
+    text: text.trim(),
+    date: formatDate()
+  };
+  reviews.unshift(newReview);
+  saveReviews(reviews);
+  renderReviews();
+  return newReview;
+}
+
+function escapeHtml(s) {
+  if(!s) return '';
+  return String(s).replace(/[&<>]/g, function(m) {
+    if(m === '&') return '&amp;';
+    if(m === '<') return '&lt;';
+    if(m === '>') return '&gt;';
+    return m;
+  });
+}
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+document.addEventListener('DOMContentLoaded', function() {
+  renderReviews();
+
+  // Звездный рейтинг
+  const stars = document.querySelectorAll('#starRating span');
+  let selectedRating = 0;
+
+  stars.forEach(star => {
+    star.addEventListener('click', function() {
+      selectedRating = parseInt(this.dataset.value);
+      stars.forEach(s => {
+        const val = parseInt(s.dataset.value);
+        if(val <= selectedRating) {
+          s.textContent = '★';
+          s.classList.add('active');
+        } else {
+          s.textContent = '☆';
+          s.classList.remove('active');
+        }
+      });
+    });
+
+    star.addEventListener('mouseenter', function() {
+      const val = parseInt(this.dataset.value);
+      stars.forEach(s => {
+        const sVal = parseInt(s.dataset.value);
+        if(sVal <= val) {
+          s.textContent = '★';
+        } else {
+          s.textContent = '☆';
+        }
+      });
+    });
+
+    star.addEventListener('mouseleave', function() {
+      stars.forEach(s => {
+        const val = parseInt(s.dataset.value);
+        if(selectedRating > 0 && val <= selectedRating) {
+          s.textContent = '★';
+        } else {
+          s.textContent = '☆';
+        }
+      });
+    });
+  });
+
+  // Отправка формы
+  const form = document.getElementById('reviewForm');
+  if(form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('reviewName').value.trim();
+      const car = document.getElementById('reviewCar').value.trim();
+      const text = document.getElementById('reviewText').value.trim();
+
+      if(!name) { alert('Будь ласка, введіть ваше ім\'я'); return; }
+      if(!car) { alert('Будь ласка, введіть марку та модель авто'); return; }
+      if(selectedRating === 0) { alert('Будь ласка, поставте оцінку'); return; }
+      if(!text) { alert('Будь ласка, напишіть відгук'); return; }
+
+      addReview(name, car, selectedRating, text);
+
+      document.getElementById('reviewName').value = '';
+      document.getElementById('reviewCar').value = '';
+      document.getElementById('reviewText').value = '';
+      stars.forEach(s => {
+        s.textContent = '☆';
+        s.classList.remove('active');
+      });
+      selectedRating = 0;
+
+      alert('Дякуємо за ваш відгук! Він з\'явиться на сторінці.');
+    });
+  }
+
+  // Мобильное меню
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  const mobileOverlay = document.getElementById('mobileNavOverlay');
+
+  if(mobileBtn && mobileNav && mobileOverlay){
+    mobileBtn.addEventListener('click', () => {
+      mobileNav.classList.toggle('active');
+      mobileOverlay.style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    });
+    const closeMobile = () => {
+      mobileNav.classList.remove('active');
+      mobileOverlay.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+    mobileOverlay.addEventListener('click', closeMobile);
+    document.querySelectorAll('.mobile-nav a').forEach(link => {
+      link.addEventListener('click', closeMobile);
+    });
+  }
+});
+</script>
+</body>
+</html>

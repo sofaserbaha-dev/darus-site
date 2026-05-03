@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DARUS — Особистий кабінет</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:#f2f2f2;color:#111;}
+
+.header{background:#111;color:#fff;padding:18px 16px;}
+.header .wrap{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.brand{font-weight:800;letter-spacing:2px;}
+.back{color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.25);padding:10px 12px;border-radius:12px;}
+
+.container{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns: 1fr 1fr;gap:18px;}
+.card{background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.08);overflow:hidden;}
+.card-head{background:#8b0000;color:#fff;padding:14px 16px;font-weight:800;letter-spacing:1px;}
+.card-body{padding:16px;}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;}
+.badge{background:#f5f5f5;border:1px solid #e4e4e4;border-radius:12px;padding:10px 12px;font-weight:700;}
+.muted{opacity:.8;font-weight:600;margin-top:6px;}
+
+/* Кнопка ЗАПИС */
+.booking-btn-container{
+  margin-top:20px;
+  text-align:center;
+}
+.btn-big-booking{
+  background:#8b0000;
+  color:#fff;
+  border:none;
+  padding:18px 32px;
+  border-radius:50px;
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:2px;
+  cursor:pointer;
+  width:100%;
+  transition:0.2s;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+.btn-big-booking:hover{
+  background:#a00000;
+  transform:scale(1.02);
+}
+
+/* Модальное окно */
+.modal-services{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.7);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:10001;
+  backdrop-filter:blur(3px);
+}
+.modal-services-content{
+  background:#fff;
+  border-radius:24px;
+  width:90%;
+  max-width:550px;
+  max-height:90vh;
+  overflow:hidden;
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+  animation:modalSlideIn 0.3s ease;
+}
+@keyframes modalSlideIn{
+  from{opacity:0;transform:translateY(-30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.modal-services-header{
+  background:#8b0000;
+  color:#fff;
+  padding:18px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.modal-services-header h3{
+  font-size:22px;
+  font-weight:800;
+}
+.modal-close-btn{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  color:#fff;
+  font-size:24px;
+  cursor:pointer;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:0.2s;
+}
+.modal-close-btn:hover{
+  background:rgba(255,255,255,0.4);
+}
+.modal-services-body{
+  padding:20px;
+  max-height:75vh;
+  overflow-y:auto;
+}
+
+.selected-service-title{
+  background:#f0f0f0;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:20px;
+  text-align:center;
+  font-weight:800;
+  color:#8b0000;
+  font-size:16px;
+  display:none;
+}
+.selected-service-title.show{
+  display:block;
+}
+
+/* Стили для категорий */
+.client-category-card{
+  background:#f9f9f9;
+  border-radius:16px;
+  margin-bottom:12px;
+  border:1px solid #eee;
+  overflow:hidden;
+}
+.client-category-header{
+  background:#8b0000;
+  color:#fff;
+  padding:14px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  font-weight:800;
+  border-radius:16px;
+  transition:0.2s;
+}
+.client-category-header:hover{
+  background:#a00000;
+}
+.client-category-title{
+  font-size:16px;
+}
+.client-category-toggle{
+  font-size:18px;
+}
+.client-subcategories-list{
+  padding:12px;
+  display:none;
+  background:#fff;
+}
+.client-subcategories-list.show{
+  display:block;
+}
+.client-subcategory-item{
+  background:#f5f5f5;
+  border:1px solid #e0e0e0;
+  border-radius:12px;
+  padding:12px 15px;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  transition:0.2s;
+}
+.client-subcategory-item:hover{
+  background:#8b0000;
+  color:#fff;
+  transform:translateX(5px);
+}
+.client-subcategory-item:hover .client-subcategory-price{
+  color:#fff;
+}
+.client-subcategory-name{
+  font-weight:700;
+  flex:1;
+}
+.client-subcategory-price{
+  color:#8b0000;
+  font-weight:800;
+}
+
+/* Поля даты, времени и комментария */
+.booking-fields{
+  border-top:1px solid #eee;
+  padding-top:20px;
+  margin-top:10px;
+}
+.booking-field{
+  margin-bottom:18px;
+}
+.booking-field label{
+  display:block;
+  font-size:14px;
+  font-weight:800;
+  margin-bottom:8px;
+  color:#333;
+}
+.booking-field input,
+.booking-field select,
+.booking-field textarea{
+  width:100%;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1px solid #ddd;
+  outline:none;
+  font-size:15px;
+  background:#fff;
+  font-family:'Montserrat',sans-serif;
+}
+.booking-field textarea{
+  resize:vertical;
+  min-height:80px;
+}
+.booking-field input:focus,
+.booking-field select:focus,
+.booking-field textarea:focus{
+  border-color:#8b0000;
+  box-shadow:0 0 0 3px rgba(139,0,0,0.1);
+}
+.submit-booking-btn{
+  background:#8b0000;
+  color:#fff;
+  border:none;
+  padding:14px 20px;
+  border-radius:40px;
+  font-weight:800;
+  font-size:16px;
+  cursor:pointer;
+  width:100%;
+  margin-top:15px;
+}
+.submit-booking-btn:hover{
+  background:#a00000;
+}
+
+.history-section{
+  margin-top:0;
+}
+.history-table-card{
+  background:#8b0000;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 10px 24px rgba(0,0,0,.10);
+}
+.history-table-title{
+  max-width:560px;
+  margin:0 auto 18px;
+  background:#fff;
+  color:#111;
+  border:3px solid #111;
+  border-radius:24px;
+  text-align:center;
+  font-weight:900;
+  font-size:22px;
+  padding:14px 12px;
+}
+.history-table-wrap{
+  background:#fff;
+  border:3px solid #111;
+  border-radius:20px;
+  overflow:hidden;
+}
+.history-table{
+  width:100%;
+  border-collapse:collapse;
+}
+.history-table th,
+.history-table td{
+  border:2px solid #111;
+  padding:12px 10px;
+  text-align:center;
+  vertical-align:middle;
+  font-size:14px;
+}
+.history-table th{
+  font-size:16px;
+  font-weight:900;
+}
+.history-table td.service-col{
+  text-align:left;
+}
+.history-empty{
+  padding:24px 16px;
+  text-align:center;
+  font-size:18px;
+  font-weight:800;
+}
+.comment-cell{
+  max-width:200px;
+  white-space:normal;
+  word-break:break-word;
+  text-align:left;
+}
+
+@media (max-width: 900px){
+  .container{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="wrap">
+    <div class="brand">DARUS — ОСОБИСТИЙ КАБІНЕТ</div>
+    <a class="back" href="index.html">← На головну</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="card-head">Дані клієнта</div>
+    <div class="card-body" id="profileBox"></div>
+    <div class="booking-btn-container">
+      <button class="btn-big-booking" id="openServicesModalBtn">📅 ЗАПИС</button>
+    </div>
+  </div>
+
+  <div class="history-section">
+    <div class="history-table-card">
+      <div class="history-table-title">ІСТОРІЯ ОБСЛУГОВУВАННЯ</div>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable">
+          <thead>
+            <tr><th>Дата</th><th>Час</th><th>Послуга</th><th>Статус</th><th>Коментар</th></tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+        <div class="history-empty" id="historyTableEmpty" style="display:none;">Ще немає записів</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно выбора услуг (с комментарием) -->
+<div class="modal-services" id="servicesModal">
+  <div class="modal-services-content">
+    <div class="modal-services-header">
+      <h3>📋 ВИБІР ПОСЛУГ</h3>
+      <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+    </div>
+    <div class="modal-services-body">
+      <div class="selected-service-title" id="selectedServiceTitle"></div>
+      <div id="categoriesContainer"></div>
+
+      <div class="booking-fields">
+        <div class="booking-field">
+          <label>📅 Вибір дати</label>
+          <input type="date" id="modalDate" required>
+        </div>
+        <div class="booking-field">
+          <label>⏰ Вибір часу (доступні слоти)</label>
+          <select id="modalTime" required>
+            <option value="" disabled selected>Оберіть час</option>
+          </select>
+        </div>
+        <div class="booking-field">
+          <label>💬 Коментар до запису (необов'язково)</label>
+          <textarea id="modalComment" placeholder="Напишіть додаткову інформацію про ваше авто або побажання до майстра..."></textarea>
+        </div>
+        <button class="submit-booking-btn" id="submitBookingBtn">✅ Підтвердити запис</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const K = {
+    categories: "darus_categories_v1",
+    masters: "darus_masters_v1",
+    appts: "darus_appts_v1",
+    online: "darus_online_appts_v1",
+    profile: "darus_client_profile",
+    history: "darus_service_history"
+  };
+
+  const profileBox = document.getElementById('profileBox');
+  const servicesModal = document.getElementById('servicesModal');
+  const openModalBtn = document.getElementById('openServicesModalBtn');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const categoriesContainer = document.getElementById('categoriesContainer');
+  const selectedServiceTitle = document.getElementById('selectedServiceTitle');
+  const modalDate = document.getElementById('modalDate');
+  const modalTime = document.getElementById('modalTime');
+  const modalComment = document.getElementById('modalComment');
+  const submitBookingBtn = document.getElementById('submitBookingBtn');
+
+  let currentSelectedSubId = null;
+  let currentSelectedSubName = null;
+  let currentSelectedSubPrice = 0;
+  let currentSelectedCategoryName = null;
+
+  /* ===== helpers ===== */
+  function escapeHtml(s){
+    return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  }
+  function clampStr(s){ return (s||'').toString().trim(); }
+  function num(v){ return Number(v||0) || 0; }
+  function read(key, fallback){
+    const raw = localStorage.getItem(key);
+    if(!raw) return fallback;
+    try { return JSON.parse(raw); } catch(e){ return fallback; }
+  }
+  function write(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+  function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+  function todayISO(){
+    const d = new Date();
+    const z = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return z.toISOString().slice(0,10);
+  }
+  function fmtDateUA(yyyy_mm_dd){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(yyyy_mm_dd || '')) return yyyy_mm_dd || '';
+    const [y,m,d] = yyyy_mm_dd.split('-');
+    return `${d}.${m}.${y}`;
+  }
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function timeToMin(t){
+    const m = /^(\d{2}):(\d{2})$/.exec(t || '');
+    if(!m) return NaN;
+    return Number(m[1])*60 + Number(m[2]);
+  }
+  function minToTime(min){ return pad2(Math.floor(min/60)) + ':' + pad2(min%60); }
+  function inWorkHours(master, time){
+    const t = timeToMin(time);
+    const s = timeToMin(master?.start);
+    const e = timeToMin(master?.end);
+    if([t,s,e].some(Number.isNaN)) return false;
+    return t >= s && t < e;
+  }
+
+  function ensureDefaultsIfMissing(){
+    if(!localStorage.getItem(K.categories)){
+      write(K.categories, []);
+    }
+    if(!localStorage.getItem(K.masters)){
+      write(K.masters, [
+        {id:uid(), name:'Сергій', start:'09:00', end:'18:00'},
+        {id:uid(), name:'Олег',   start:'10:00', end:'19:00'},
+      ]);
+    }
+    if(!localStorage.getItem(K.appts)) write(K.appts, []);
+    if(!localStorage.getItem(K.history)) write(K.history, []);
+    if(!localStorage.getItem(K.online)) write(K.online, []);
+  }
+
+  function getProfile(){
+    const p = read(K.profile, null);
+    if(!p || !p.phone) return null;
+    return p;
+  }
+
+  function renderProfile(){
+    const p = getProfile();
+    if(!p){
+      alert('Профіль не знайдено. Спочатку заповніть дані на головній сторінці.');
+      window.location.href = 'index.html';
+      return;
+    }
+    profileBox.innerHTML = `
+      <div class="row"><div class="badge">📞 ${escapeHtml(p.phone || '')}</div></div>
+      <div class="row"><div class="badge">👤 ${escapeHtml((p.firstName||'') + ' ' + (p.lastName||''))}</div></div>
+      <div class="row"><div class="badge">🚗 ${escapeHtml((p.carBrand || '') + ' ' + (p.carModel || ''))}</div></div>
+      <div class="muted">Дата реєстрації: ${new Date(p.createdAt || Date.now()).toLocaleString('uk-UA')}</div>
+    `;
+  }
+
+  // Отображение категорий и подкатегорий для клиента
+  function renderCategoriesForClient(){
+    const categories = read(K.categories, []);
+    if(categories.length === 0){
+      categoriesContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#999;">Ще немає категорій послуг</div>';
+      return;
+    }
+
+    categoriesContainer.innerHTML = '';
+    categories.forEach(cat => {
+      if(!cat.subcategories || cat.subcategories.length === 0) return;
+
+      const catDiv = document.createElement('div');
+      catDiv.className = 'client-category-card';
+      catDiv.innerHTML = `
+        <div class="client-category-header" data-cat-id="${cat.id}">
+          <span class="client-category-title">${escapeHtml(cat.name)}</span>
+          <span class="client-category-toggle">▼</span>
+        </div>
+        <div class="client-subcategories-list" data-cat-id="${cat.id}">
+          ${cat.subcategories.map(sub => `
+            <div class="client-subcategory-item" data-sub-id="${sub.id}" data-sub-name="${escapeHtml(sub.name)}" data-sub-price="${sub.price}" data-cat-name="${escapeHtml(cat.name)}">
+              <span class="client-subcategory-name">${escapeHtml(sub.name)}</span>
+              <span class="client-subcategory-price">${sub.price} грн</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      categoriesContainer.appendChild(catDiv);
+    });
+
+    // Добавляем обработчики для раскрытия категорий
+    document.querySelectorAll('.client-category-header').forEach(header => {
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const subList = header.parentElement.querySelector('.client-subcategories-list');
+        const toggle = header.querySelector('.client-category-toggle');
+        subList.classList.toggle('show');
+        toggle.textContent = subList.classList.contains('show') ? '▲' : '▼';
+      });
+    });
+
+    // Добавляем обработчики для выбора подкатегории
+    document.querySelectorAll('.client-subcategory-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const subId = item.dataset.subId;
+        const subName = item.dataset.subName;
+        const subPrice = parseInt(item.dataset.subPrice);
+        const catName = item.dataset.catName;
+
+        currentSelectedSubId = subId;
+        currentSelectedSubName = subName;
+        currentSelectedSubPrice = subPrice;
+        currentSelectedCategoryName = catName;
+
+        selectedServiceTitle.textContent = `✅ Вибрано: ${catName} → ${subName} (${subPrice} грн)`;
+        selectedServiceTitle.classList.add('show');
+
+        // Обновляем доступные слоты времени
+        updateTimeSlots();
+      });
+    });
+  }
+
+  function getSubserviceById(id){
+    const categories = read(K.categories, []);
+    for(const cat of categories){
+      const found = cat.subcategories.find(s => s.id === id);
+      if(found) return { ...found, categoryId: cat.id, categoryName: cat.name };
+    }
+    return null;
+  }
+
+  function isBusy(appts, date, time, masterId){
+    return appts.some(a => a.date === date && a.time === time && a.masterId === masterId && a.status !== 'Скасовано');
+  }
+
+  function buildSlotsForDate(date){
+    const masters = read(K.masters, []);
+    const appts = read(K.appts, []);
+    if(masters.length === 0) return [];
+    const starts = masters.map(m=> timeToMin(m.start)).filter(n=> !Number.isNaN(n));
+    const ends = masters.map(m=> timeToMin(m.end)).filter(n=> !Number.isNaN(n));
+    if(starts.length === 0 || ends.length === 0) return [];
+    const startMin = Math.min(...starts);
+    const endMin = Math.max(...ends);
+    const step = 30;
+    const times = [];
+    for(let t = startMin; t < endMin; t += step){
+      const time = minToTime(t);
+      let ok = false;
+      for(const m of masters){
+        if(!inWorkHours(m, time)) continue;
+        if(!isBusy(appts, date, time, m.id)) { ok = true; break; }
+      }
+      if(ok) times.push(time);
+    }
+    return times;
+  }
+
+  function updateTimeSlots(){
+    const date = modalDate.value;
+    if(!date) return;
+    const times = buildSlotsForDate(date);
+    modalTime.innerHTML = '';
+    if(times.length === 0){
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Немає вільних слотів';
+      modalTime.appendChild(opt);
+      modalTime.disabled = true;
+      return;
+    }
+    modalTime.disabled = false;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Оберіть час';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    modalTime.appendChild(placeholder);
+    times.forEach(t=>{
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      modalTime.appendChild(opt);
+    });
+  }
+
+  function pickFreeMaster(date, time){
+    const masters = read(K.masters, []);
+    const appts = read(K.appts, []);
+    for(const m of masters){
+      if(!inWorkHours(m, time)) continue;
+      if(!isBusy(appts, date, time, m.id)) return m;
+    }
+    return null;
+  }
+
+  function getHistory(){ const arr = read(K.history, []); return Array.isArray(arr) ? arr : []; }
+  function setHistory(arr){ write(K.history, arr); }
+
+  function renderHistoryTable(){
+    const p = getProfile();
+    const phone = p?.phone || '';
+    const all = getHistory();
+    const my = phone ? all.filter(x => (x.phone || '') === phone) : all;
+    const tbody = document.getElementById('historyTableBody');
+    const empty = document.getElementById('historyTableEmpty');
+    if(!tbody || !empty) return;
+    if(my.length === 0){
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    const sorted = my.slice().sort((a,b)=> ((b.date||'') + (b.time||'')).localeCompare((a.date||'') + (a.time||'')));
+    tbody.innerHTML = sorted.map(item => `
+      <tr>
+        <td>${fmtDateUA(item.date || '')}</td>
+        <td>${item.time || '—'}</td>
+        <td class="service-col">${escapeHtml(item.serviceName || '')}</td>
+        <td>${escapeHtml(item.status || 'Запис')}</td>
+        <td class="comment-cell">${escapeHtml(item.comment || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function createBooking(){
+    const profile = getProfile();
+    if(!profile){
+      alert('Немає профілю. Спочатку зареєструйтесь.');
+      window.location.href = 'index.html';
+      return;
+    }
+
+    if(!currentSelectedSubId){
+      alert('Будь ласка, оберіть послугу');
+      return;
+    }
+
+    const date = modalDate.value;
+    const time = modalTime.value;
+    const comment = modalComment.value.trim();
+
+    if(!date){
+      alert('Оберіть дату');
+      return;
+    }
+    if(!time || time === ''){
+      alert('Оберіть час');
+      return;
+    }
+
+    const master = pickFreeMaster(date, time);
+    if(!master){
+      alert('На цей час немає вільних майстрів. Оберіть інший слот.');
+      updateTimeSlots();
+      return;
+    }
+
+    const fullServiceName = `${currentSelectedCategoryName} → ${currentSelectedSubName}`;
+    const apptId = uid();
+    const appts = read(K.appts, []);
+    appts.push({
+      id: apptId, date, time,
+      name: clampStr(profile.firstName || '') || 'Клієнт',
+      phone: clampStr(profile.phone || ''),
+      serviceId: currentSelectedSubId,
+      serviceName: fullServiceName,
+      masterId: master.id,
+      price: currentSelectedSubPrice,
+      comment: comment,
+      status: 'Заплановано',
+      createdAt: Date.now()
+    });
+    write(K.appts, appts);
+
+    const history = getHistory();
+    history.push({
+      id: uid(),
+      phone: clampStr(profile.phone || ''),
+      date, time,
+      duration: 60,
+      serviceId: currentSelectedSubId,
+      serviceName: fullServiceName,
+      masterId: master.id,
+      masterName: master.name,
+      price: currentSelectedSubPrice,
+      comment: comment,
+      status: 'Запис',
+      createdAt: Date.now()
+    });
+    setHistory(history);
+
+    const online = read(K.online, []);
+    online.push({
+      id: uid(), date, time,
+      name: ((profile.firstName || '') + ' ' + (profile.lastName || '')).trim(),
+      phone: profile.phone || '',
+      service: fullServiceName,
+      price: currentSelectedSubPrice,
+      comment: comment,
+      status: 'Новий',
+      createdAt: Date.now(),
+      linkedApptId: apptId
+    });
+    write(K.online, online);
+
+    alert(`✅ Запис створено!\n${fmtDateUA(date)} ${time}\nПослуга: ${fullServiceName}\nСума: ${currentSelectedSubPrice} грн\nМайстер: ${master.name}\n${comment ? '📝 Коментар: ' + comment : ''}`);
+
+    // Сброс
+    currentSelectedSubId = null;
+    currentSelectedSubName = null;
+    currentSelectedSubPrice = 0;
+    currentSelectedCategoryName = null;
+    selectedServiceTitle.classList.remove('show');
+    modalDate.value = todayISO();
+    modalTime.innerHTML = '<option value="" disabled selected>Оберіть час</option>';
+    modalComment.value = '';
+    closeModal();
+    renderHistoryTable();
+  }
+
+  function openModal(){
+    renderCategoriesForClient();
+    modalDate.value = todayISO();
+    modalDate.min = todayISO();
+    modalComment.value = '';
+    updateTimeSlots();
+    servicesModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(){
+    servicesModal.style.display = 'none';
+    document.body.style.overflow = '';
+    currentSelectedSubId = null;
+    currentSelectedSubName = null;
+    currentSelectedCategoryName = null;
+    selectedServiceTitle.classList.remove('show');
+    modalComment.value = '';
+  }
+
+  ensureDefaultsIfMissing();
+  renderProfile();
+  renderHistoryTable();
+
+  modalDate.min = todayISO();
+  modalDate.addEventListener('change', updateTimeSlots);
+
+  openModalBtn.addEventListener('click', openModal);
+  closeModalBtn.addEventListener('click', closeModal);
+  servicesModal.addEventListener('click', (e) => { if(e.target === servicesModal) closeModal(); });
+  submitBookingBtn.addEventListener('click', createBooking);
+
+  window.addEventListener('storage', (e)=>{
+    if(e.key === K.categories && servicesModal.style.display === 'flex'){
+      renderCategoriesForClient();
+    }
+    if(e.key === K.masters || e.key === K.appts){
+      if(servicesModal.style.display === 'flex') updateTimeSlots();
+    }
+    if(e.key === K.history) renderHistoryTable();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DARUS — Вакансії для майстрів</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:#f2f2f2;padding-top:74px;}
+
+.top-header{
+  position:fixed; top:0; left:0; right:0;
+  height:74px;
+  background:rgba(17,17,17,0.92);
+  backdrop-filter:blur(8px);
+  display:flex; align-items:center;
+  z-index:9999;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.top-header .inner{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.brand{
+  color:#fff;
+  font-weight:800;
+  letter-spacing:2px;
+  font-size:18px;
+  text-transform:uppercase;
+}
+.nav-links{
+  display:flex;
+  gap:20px;
+  align-items:center;
+}
+.nav-links a{
+  color:rgba(255,255,255,0.8);
+  text-decoration:none;
+  font-weight:600;
+  font-size:14px;
+  transition:0.2s;
+}
+.nav-links a:hover{
+  color:#fff;
+}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+.header-phone{
+  color:rgba(255,255,255,0.85);
+  font-size:13px;
+}
+.cabinet-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.06);
+  color:#fff;
+  cursor:pointer;
+  transition:.2s;
+  text-decoration:none;
+  font-weight:600;
+  font-size:13px;
+}
+.cabinet-btn:hover{
+  background:rgba(255,255,255,0.12);
+}
+
+@media (max-width:860px){
+  .nav-links{display:none;}
+}
+
+/* HERO SECTION */
+.career-hero{
+  background:linear-gradient(135deg, #8b0000 0%, #5a0000 100%);
+  color:#fff;
+  text-align:center;
+  padding:80px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.career-hero::after{
+  content:"🔧";
+  position:absolute;
+  font-size:200px;
+  opacity:0.1;
+  bottom:-30px;
+  right:-30px;
+  transform:rotate(-15deg);
+}
+.career-hero h1{
+  font-size:52px;
+  font-weight:800;
+  margin-bottom:20px;
+  letter-spacing:2px;
+}
+.career-hero .slogan{
+  font-size:24px;
+  font-weight:600;
+  margin-bottom:15px;
+  font-style:italic;
+}
+.career-hero .sub{
+  font-size:18px;
+  opacity:0.9;
+  max-width:600px;
+  margin:0 auto;
+}
+
+/* BENEFITS */
+.benefits{
+  padding:60px 20px;
+  max-width:1200px;
+  margin:0 auto;
+}
+.benefits h2{
+  text-align:center;
+  font-size:32px;
+  color:#8b0000;
+  margin-bottom:40px;
+}
+.benefits-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:30px;
+}
+.benefit-card{
+  background:#fff;
+  border-radius:20px;
+  padding:30px;
+  text-align:center;
+  box-shadow:0 8px 20px rgba(0,0,0,0.06);
+  transition:0.3s;
+}
+.benefit-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 30px rgba(0,0,0,0.1);
+}
+.benefit-icon{
+  font-size:48px;
+  margin-bottom:15px;
+}
+.benefit-card h3{
+  font-size:20px;
+  margin-bottom:10px;
+  color:#222;
+}
+.benefit-card p{
+  color:#666;
+  font-size:14px;
+  line-height:1.5;
+}
+
+/* VACANCY */
+.vacancy{
+  background:#fff;
+  border-radius:30px;
+  max-width:1000px;
+  margin:0 auto 60px;
+  padding:40px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.08);
+}
+.vacancy h2{
+  color:#8b0000;
+  font-size:28px;
+  margin-bottom:25px;
+  text-align:center;
+}
+.vacancy-list{
+  display:grid;
+  gap:15px;
+  margin-bottom:30px;
+}
+.vacancy-item{
+  background:#f8f8f8;
+  border-radius:16px;
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.vacancy-title{
+  font-weight:800;
+  font-size:18px;
+  color:#222;
+}
+.vacancy-salary{
+  background:#8b0000;
+  color:#fff;
+  padding:5px 15px;
+  border-radius:30px;
+  font-weight:700;
+  font-size:14px;
+}
+
+/* CONTACT */
+.contact-block{
+  background:#8b0000;
+  border-radius:30px;
+  padding:40px;
+  text-align:center;
+  max-width:800px;
+  margin:0 auto;
+  color:#fff;
+}
+.contact-block h3{
+  font-size:28px;
+  margin-bottom:15px;
+}
+.contact-block .phone{
+  font-size:36px;
+  font-weight:800;
+  margin:20px 0;
+  letter-spacing:2px;
+}
+.contact-block .phone a{
+  color:#fff;
+  text-decoration:none;
+}
+.contact-block .phone a:hover{
+  text-decoration:underline;
+}
+.contact-block .small{
+  font-size:14px;
+  opacity:0.9;
+}
+
+.footer{
+  background:#111;
+  color:#fff;
+  padding:30px 20px;
+  text-align:center;
+  margin-top:40px;
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="inner">
+    <div class="brand">DARUS</div>
+    <div class="nav-links">
+      <a href="index.html">Головна</a>
+      <a href="services.html">Послуги</a>
+      <a href="reviews.html">Відгуки</a>
+      <a href="career.html" style="color:#fff;">Вакансії</a>
+    </div>
+    <div class="header-actions">
+      <div class="header-phone">📞 +380 (96) 094 45 80</div>
+      <a href="cabinet.html" class="cabinet-btn">👤 Кабінет</a>
+    </div>
+  </div>
+</header>
+
+<section class="career-hero">
+  <h1>🔧 ХОЧЕШ ПРАЦЮВАТИ ТА БУТИ ПРОФЕСІОНАЛЬНИМ МАЙСТРОМ? 🔧</h1>
+  <div class="slogan">"Тобі до нас!"</div>
+  <div class="sub">Ми шукаємо талановитих спеціалістів у дружню команду DARUS</div>
+</section>
+
+<section class="benefits">
+  <h2>Чому варто обрати нас?</h2>
+  <div class="benefits-grid">
+    <div class="benefit-card">
+      <div class="benefit-icon">💰</div>
+      <h3>Конкурентна зарплата</h3>
+      <p>Стабільна оплата + бонуси за результатами роботи</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🛠️</div>
+      <h3>Сучасне обладнання</h3>
+      <p>Найновіше діагностичне та ремонтне обладнання</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">📚</div>
+      <h3>Навчання та розвиток</h3>
+      <p>Регулярні тренінги та курси підвищення кваліфікації</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">👥</div>
+      <h3>Дружній колектив</h3>
+      <p>Команда професіоналів, які завжди готові допомогти</p>
+    </div>
+  </div>
+</section>
+
+<div class="vacancy">
+  <h2>Актуальні вакансії</h2>
+  <div class="vacancy-list">
+    <div class="vacancy-item">
+      <span class="vacancy-title">🚗 Автомеханік (універсал)</span>
+      <span class="vacancy-salary">від 25 000 грн</span>
+    </div>
+    <div class="vacancy-item">
+      <span class="vacancy-title">🔧 Діагност (електрик)</span>
+      <span class="vacancy-salary">від 30 000 грн</span>
+    </div>
+    <div class="vacancy-item">
+      <span class="vacancy-title">🛞 Шиномонтажник</span>
+      <span class="vacancy-salary">від 22 000 грн</span>
+    </div>
+    <div class="vacancy-item">
+      <span class="vacancy-title">🎨 Маляр-кузовщик</span>
+      <span class="vacancy-salary">від 28 000 грн</span>
+    </div>
+  </div>
+</div>
+
+<section class="contact-block">
+  <h3>📞 Зв'яжіться з нами</h3>
+  <p>Дзвоніть або пишіть — розкажемо всі деталі</p>
+  <div class="phone">📱 <a href="tel:+380960944580">+380 (96) 094 45 80</a></div>
+  <div class="small">Або надсилайте резюме на info@darus.com.ua</div>
+</section>
+
+<footer class="footer">
+  <p>📞 +380 (96) 094 45 80</p>
+  <p>📍 м. Запоріжжя, вул. Абрагама Коопа, 13А</p>
+  <p style="margin-top:10px; font-size:12px;">© 2024 DARUS — Професійний автосервіс</p>
+</footer>
+
+</body>
+</html>

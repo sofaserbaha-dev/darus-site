@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DARUS — Адмін-панель</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif;}
+body{background:#f2f2f2;padding:24px;}
+:root{--red:#8b0000;--black:#111;}
+
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:18px;}
+
+.card{
+  background:var(--red);
+  border-radius:18px;
+  padding:22px;
+  position:relative;
+  box-shadow:0 10px 28px rgba(0,0,0,.12);
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:16px;
+  border:2px solid rgba(255,255,255,.65);
+  border-radius:14px;
+  pointer-events:none;
+}
+.head{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
+}
+.title{
+  background:#fff;
+  color:var(--red);
+  font-weight:800;
+  border-radius:18px;
+  padding:12px 14px;
+  letter-spacing:1px;
+  font-size:18px;
+}
+.badge{
+  color:#fff;
+  font-weight:800;
+  background:rgba(255,255,255,0.10);
+  border:1px solid rgba(255,255,255,0.20);
+  padding:10px 12px;
+  border-radius:14px;
+}
+
+.panel{
+  position:relative;
+  z-index:2;
+  background:#fff;
+  border-radius:16px;
+  padding:14px;
+  border:1px solid rgba(0,0,0,0.06);
+}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.tab{
+  border:none;
+  cursor:pointer;
+  padding:10px 12px;
+  border-radius:14px;
+  font-weight:800;
+  background:#f3f3f3;
+  color:#111;
+}
+.tab.active{
+  background:var(--red);
+  color:#fff;
+}
+
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.field{display:grid;gap:6px;flex:1 1 180px;}
+label{font-size:12px;font-weight:800;color:#222;}
+
+input,select,textarea{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  outline:none;
+  font-size:14px;
+  background:#fff;
+  font-family:'Montserrat',sans-serif;
+}
+textarea{resize:vertical;min-height:60px;}
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(139,0,0,0.55);
+  box-shadow:0 0 0 4px rgba(139,0,0,0.12);
+}
+
+.btn{
+  border:none;
+  cursor:pointer;
+  padding:10px 12px;
+  border-radius:12px;
+  font-weight:900;
+}
+.btn.primary{background:var(--red);color:#fff;}
+.btn.secondary{background:#f3f3f3;color:#111;border:1px solid #ddd;}
+.btn.danger{background:#111;color:#fff;}
+.btn.success{background:#2d6a2d;color:#fff;}
+.btn-icon{
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+  padding:4px 8px;
+  border-radius:8px;
+  color:white;
+}
+.btn-icon:hover{background:rgba(255,255,255,0.2);}
+
+.table{
+  width:100%;
+  border-collapse:collapse;
+  overflow:hidden;
+  border-radius:12px;
+  margin-top:10px;
+}
+.table th{
+  text-align:left;
+  background:#f6f6f6;
+  padding:10px;
+  font-size:12px;
+  font-weight:900;
+  border-bottom:1px solid #eee;
+}
+.table td{
+  padding:10px;
+  border-bottom:1px solid #f0f0f0;
+  font-size:13px;
+  font-weight:600;
+  vertical-align:top;
+}
+
+.small{font-size:12px;opacity:.85;}
+.hr{height:1px;background:#eee;margin:12px 0;}
+
+.category-card{
+  background:#f9f9f9;
+  border-radius:16px;
+  margin-bottom:16px;
+  border:1px solid #eee;
+  overflow:hidden;
+}
+.category-header{
+  background:#8b0000;
+  color:#fff;
+  padding:14px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  font-weight:800;
+}
+.subcategories-list{
+  padding:12px;
+  display:none;
+  background:#fff;
+}
+.subcategories-list.show{display:block;}
+.subcategory-item{
+  background:#fff;
+  border:1px solid #e0e0e0;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.subcategory-name{font-weight:700;flex:1;}
+.subcategory-price{color:#8b0000;font-weight:800;margin:0 15px;}
+.add-subcategory-form{
+  background:#f0f0f0;
+  border-radius:12px;
+  padding:12px;
+  margin-top:8px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.review-stars{color:#ffc107;}
+
+@media(max-width:900px){
+  .table{display:block;overflow-x:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="title">АДМІН-ПАНЕЛЬ СТО (DARUS)</div>
+      <div class="badge" id="todayBadge">—</div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="calendar">Календар / Записи</button>
+        <button class="tab" data-tab="online">Онлайн записи</button>
+        <button class="tab" data-tab="services">Послуги</button>
+        <button class="tab" data-tab="masters">Майстри</button>
+        <button class="tab" data-tab="reviews">⭐ Відгуки</button>
+        <button class="tab" data-tab="stats">Статистика</button>
+      </div>
+
+      <!-- Календар -->
+      <div class="tabview" id="tab-calendar">
+        <div class="row">
+          <div class="field"><label>Дата</label><input type="date" id="calDate"></div>
+          <div class="field"><label>Пошук</label><input type="text" id="calSearch" placeholder="Телефон, ім'я..."></div>
+          <button class="btn danger" id="btnClearAll">Очистити все</button>
+        </div>
+        <table class="table" id="apptTable">
+          <thead><tr><th>Час</th><th>Клієнт</th><th>Послуга</th><th>Сума</th><th>Статус</th><th>Дії</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="hr"></div>
+        <div style="font-weight:900;margin-bottom:8px;">Додати запис</div>
+        <div class="row">
+          <div class="field"><label>Імʼя</label><input id="aName" placeholder="Андрій"></div>
+          <div class="field"><label>Телефон</label><input id="aPhone" placeholder="0981234567"></div>
+          <div class="field"><label>Категорія</label><select id="aCategory"></select></div>
+          <div class="field"><label>Послуга</label><select id="aSubService"></select></div>
+          <div class="field"><label>Ціна</label><input id="aPrice" type="number" readonly style="background:#f5f5f5;"></div>
+          <div class="field"><label>Час</label><input id="aTime" type="time"></div>
+          <div class="field"><label>Майстер</label><select id="aMaster"></select></div>
+          <button class="btn primary" id="btnAddAppt">Додати</button>
+        </div>
+      </div>
+
+      <!-- Онлайн -->
+      <div class="tabview" id="tab-online" style="display:none;">
+        <div class="row">
+          <div class="field"><label>Дата</label><input type="date" id="onDate"></div>
+          <div class="field"><label>Пошук</label><input type="text" id="onSearch"></div>
+          <button class="btn secondary" id="btnOnRefresh">Оновити</button>
+        </div>
+        <table class="table" id="onTable"><thead><tr><th>Дата</th><th>Час</th><th>Клієнт</th><th>Послуга</th><th>Сума</th><th>Статус</th><th>Дії</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <!-- Послуги -->
+      <div class="tabview" id="tab-services" style="display:none;">
+        <div class="row" style="margin-bottom:15px;">
+          <div class="field"><label>Назва категорії</label><input id="newCategoryName" placeholder="Напр. Обслуговування двигуна"></div>
+          <button class="btn primary" id="btnAddCategory">+ Додати категорію</button>
+        </div>
+        <div id="categoriesContainer"></div>
+      </div>
+
+      <!-- Майстри -->
+      <div class="tabview" id="tab-masters" style="display:none;">
+        <div class="row">
+          <div class="field"><label>Імʼя майстра</label><input id="mName" placeholder="Сергій"></div>
+          <div class="field"><label>Початок</label><input id="mStart" type="time" value="09:00"></div>
+          <div class="field"><label>Кінець</label><input id="mEnd" type="time" value="18:00"></div>
+          <button class="btn primary" id="btnAddMaster">Додати</button>
+        </div>
+        <table class="table" id="mTable"><thead><tr><th>Майстер</th><th>Графік</th><th>Дії</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <!-- Відгуки -->
+      <div class="tabview" id="tab-reviews" style="display:none;">
+        <div class="row">
+          <div class="field"><label>Фільтр</label><select id="filterRating"><option value="all">Всі</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option></select></div>
+          <div class="field"><label>Пошук</label><input type="text" id="searchReview" placeholder="Ім'я або авто"></div>
+          <button class="btn secondary" id="refreshReviewsBtn">Оновити</button>
+        </div>
+        <table class="table" id="reviewsTable">
+          <thead><tr><th>Дата</th><th>Клієнт</th><th>Авто</th><th>Оцінка</th><th>Відгук</th><th>Дії</th></tr></thead>
+          <tbody id="reviewsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Статистика -->
+      <div class="tabview" id="tab-stats" style="display:none;">
+        <div class="row">
+          <div class="field"><label>Період з</label><input type="date" id="stFrom"></div>
+          <div class="field"><label>Період по</label><input type="date" id="stTo"></div>
+          <button class="btn secondary" id="btnStats">Порахувати</button>
+        </div>
+        <div class="kpi" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <div class="box" style="background:#fff;border-radius:16px;padding:12px;"><div class="k" style="font-size:12px;">Клієнтів</div><div class="v" style="font-size:20px;font-weight:900;color:var(--red);" id="kClients">0</div></div>
+          <div class="box" style="background:#fff;border-radius:16px;padding:12px;"><div class="k" style="font-size:12px;">Виторг</div><div class="v" style="font-size:20px;font-weight:900;color:var(--red);" id="kRevenue">0 грн</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== ПРОВЕРКА АВТОРИЗАЦИИ ==========
+if(!localStorage.getItem("darus_admin_auth_v1")){
+  location.href = "admin-login.html";
+}
+
+// ========== ID ГЕНЕРАТОР ==========
+function uid() {
+  return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+}
+
+// ========== ТЕКУЩАЯ ДАТА ==========
+function todayISO() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ========== ESCAPE HTML ==========
+function escapeHtml(s) {
+  return String(s||'').replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');
+}
+
+// ========== РАБОТА С LOCALSTORAGE ==========
+function getData(key, defaultValue) {
+  try {
+    const saved = localStorage.getItem(key);
+    if(saved) return JSON.parse(saved);
+  } catch(e) {}
+  return defaultValue;
+}
+function setData(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+// ========== СТАНДАРТНЫЕ ДАННЫЕ ==========
+// Категории услуг
+const DEFAULT_CATEGORIES = [
+  { id: uid(), name: "🔧 Обслуговування двигуна", subcategories: [
+    { id: uid(), name: "Зняття та встановлення захисту піддону", price: 132 },
+    { id: uid(), name: "Заміна моторної оливи та фільтру", price: 426 },
+    { id: uid(), name: "Заміна моторної оливи з промивкою", price: 558 },
+    { id: uid(), name: "Заміна повітряного фільтру", price: 96 }
+  ]},
+  { id: uid(), name: "⛽ Обслуговування паливної системи", subcategories: [
+    { id: uid(), name: "Заміна паливного фільтру-відстійника", price: 174 },
+    { id: uid(), name: "Заміна паливного фільтру тонкої очистки", price: 198 },
+    { id: uid(), name: "Заміна дизельного паливного фільтру", price: 300 }
+  ]},
+  { id: uid(), name: "💧 Технічні рідини", subcategories: [
+    { id: uid(), name: "Перевірка рівнів технічних рідин", price: 162 },
+    { id: uid(), name: "Заміна рідини гідропідсилювача керма", price: 480 },
+    { id: uid(), name: "Заміна рідини охолодження двигуна", price: 594 },
+    { id: uid(), name: "Заміна гальмівної рідини", price: 594 }
+  ]},
+  { id: uid(), name: "⚙️ Трансмісія та ходова частина", subcategories: [
+    { id: uid(), name: "Заміна стійки переднього стабілізатора", price: 468 },
+    { id: uid(), name: "Заміна рульового наконечника", price: 372 },
+    { id: uid(), name: "Заміна шарової опори", price: 456 },
+    { id: uid(), name: "Заміна підшипника передньої ступиці", price: 1176 }
+  ]},
+  { id: uid(), name: "🛑 Гальмівна система", subcategories: [
+    { id: uid(), name: "Заміна передніх гальмівних колодок", price: 426 },
+    { id: uid(), name: "Заміна задніх гальмівних колодок", price: 474 },
+    { id: uid(), name: "Заміна передніх гальмівних дисків", price: 708 }
+  ]},
+  { id: uid(), name: "🛞 Шиномонтаж / балансування", subcategories: [
+    { id: uid(), name: "Балансування колеса", price: 180 },
+    { id: uid(), name: "Комплекс шиномонтажу (4 колеса)", price: 1080 }
+  ]}
+];
+
+// Мастера
+const DEFAULT_MASTERS = [
+  { id: uid(), name: "Сергій", start: "09:00", end: "18:00" },
+  { id: uid(), name: "Олег", start: "10:00", end: "19:00" }
+];
+
+// Отзывы
+const DEFAULT_REVIEWS = [
+  { id: uid(), name: "Андрій Мельник", car: "Toyota Camry 2018", rating: 5, text: "Дуже задоволений роботою сервісу! Швидко, якісно та за адекватною ціною.", date: "15 квітня 2026" },
+  { id: uid(), name: "Оксана Петренко", car: "Volkswagen Passat", rating: 5, text: "Проводили комп'ютерну діагностику, знайшли помилку.", date: "3 квітня 2026" },
+  { id: uid(), name: "Віталій Коваленко", car: "BMW X5", rating: 4, text: "Робив розвал-сходження. Все зробили якісно.", date: "25 березня 2026" }
+];
+
+// ИНИЦИАЛИЗАЦИЯ ВСЕХ ДАННЫХ
+const STORAGE_KEYS = {
+  categories: "darus_categories_v1",
+  masters: "darus_masters_v1",
+  appts: "darus_appts_v1",
+  online: "darus_online_v1",
+  reviews: "darus_reviews"
+};
+
+function initAllData() {
+  if(!localStorage.getItem(STORAGE_KEYS.categories)) setData(STORAGE_KEYS.categories, DEFAULT_CATEGORIES);
+  if(!localStorage.getItem(STORAGE_KEYS.masters)) setData(STORAGE_KEYS.masters, DEFAULT_MASTERS);
+  if(!localStorage.getItem(STORAGE_KEYS.appts)) setData(STORAGE_KEYS.appts, []);
+  if(!localStorage.getItem(STORAGE_KEYS.online)) setData(STORAGE_KEYS.online, []);
+  if(!localStorage.getItem(STORAGE_KEYS.reviews)) setData(STORAGE_KEYS.reviews, DEFAULT_REVIEWS);
+}
+initAllData();
+
+// ========== ФУНКЦИИ ДЛЯ РАБОТЫ С ДАННЫМИ ==========
+function getCategories() { return getData(STORAGE_KEYS.categories, []); }
+function getMasters() { return getData(STORAGE_KEYS.masters, []); }
+function getAppts() { return getData(STORAGE_KEYS.appts, []); }
+function getOnline() { return getData(STORAGE_KEYS.online, []); }
+function getReviews() { return getData(STORAGE_KEYS.reviews, []); }
+
+function saveCategories(data) { setData(STORAGE_KEYS.categories, data); }
+function saveMasters(data) { setData(STORAGE_KEYS.masters, data); }
+function saveAppts(data) { setData(STORAGE_KEYS.appts, data); }
+function saveOnline(data) { setData(STORAGE_KEYS.online, data); }
+function saveReviews(data) { setData(STORAGE_KEYS.reviews, data); }
+
+// ========== ОБНОВЛЕНИЕ СЕЛЕКТОВ ==========
+function updateSelects() {
+  const categories = getCategories();
+  const masters = getMasters();
+
+  // Категории
+  const catSelect = document.getElementById('aCategory');
+  if(catSelect) {
+    catSelect.innerHTML = '<option value="">Оберіть категорію</option>' +
+      categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+    catSelect.onchange = function() {
+      const subSelect = document.getElementById('aSubService');
+      const selectedCat = categories.find(c => c.id === this.value);
+      if(selectedCat && selectedCat.subcategories && selectedCat.subcategories.length > 0) {
+        subSelect.innerHTML = '<option value="">Оберіть послугу</option>' +
+          selectedCat.subcategories.map(s => `<option value="${s.id}" data-price="${s.price}">${escapeHtml(s.name)} - ${s.price} грн</option>`).join('');
+        subSelect.disabled = false;
+        subSelect.onchange = function() {
+          const opt = subSelect.options[subSelect.selectedIndex];
+          const price = opt?.dataset?.price || 0;
+          document.getElementById('aPrice').value = price;
+        };
+      } else {
+        subSelect.innerHTML = '<option value="">Немає послуг у цій категорії</option>';
+        subSelect.disabled = true;
+        document.getElementById('aPrice').value = '';
+      }
+    };
+  }
+
+  // Мастера
+  const masterSelect = document.getElementById('aMaster');
+  if(masterSelect) {
+    masterSelect.innerHTML = masters.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${m.start}-${m.end})</option>`).join('');
+  }
+}
+
+// ========== РЕНДЕР КАТЕГОРИЙ ==========
+function renderCategories() {
+  const container = document.getElementById('categoriesContainer');
+  if(!container) return;
+  const categories = getCategories();
+
+  if(categories.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:#999;">Немає категорій. Додайте першу!</div>';
+    return;
+  }
+
+  container.innerHTML = categories.map(cat => `
+    <div class="category-card">
+      <div class="category-header" data-id="${cat.id}">
+        <span>${escapeHtml(cat.name)}</span>
+        <div>
+          <button class="btn-icon edit-cat" data-id="${cat.id}">✏️</button>
+          <button class="btn-icon delete-cat" data-id="${cat.id}">🗑️</button>
+          <span class="toggle-arrow">▼</span>
+        </div>
+      </div>
+      <div class="subcategories-list" data-cat="${cat.id}">
+        ${cat.subcategories && cat.subcategories.length ? cat.subcategories.map(sub => `
+          <div class="subcategory-item">
+            <span class="subcategory-name">${escapeHtml(sub.name)}</span>
+            <span class="subcategory-price">${sub.price} грн</span>
+            <div>
+              <button class="btn secondary edit-sub" data-cat="${cat.id}" data-sub="${sub.id}" style="padding:4px 8px;">✏️</button>
+              <button class="btn danger delete-sub" data-cat="${cat.id}" data-sub="${sub.id}" style="padding:4px 8px;">🗑️</button>
+            </div>
+          </div>
+        `).join('') : '<div style="padding:10px;text-align:center;color:#999;">Немає послуг</div>'}
+        <div class="add-subcategory-form">
+          <input type="text" placeholder="Назва послуги" class="new-sub-name" data-cat="${cat.id}">
+          <input type="number" placeholder="Ціна" class="new-sub-price" data-cat="${cat.id}">
+          <button class="btn success add-sub" data-cat="${cat.id}">+ Додати</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Обработчики
+  document.querySelectorAll('.category-header').forEach(header => {
+    header.addEventListener('click', (e) => {
+      if(e.target.classList.contains('edit-cat') || e.target.classList.contains('delete-cat')) return;
+      const panel = header.parentElement.querySelector('.subcategories-list');
+      const arrow = header.querySelector('.toggle-arrow');
+      panel.classList.toggle('show');
+      arrow.textContent = panel.classList.contains('show') ? '▲' : '▼';
+    });
+  });
+
+  // Редактировать категорию
+  document.querySelectorAll('.edit-cat').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      let cats = getCategories();
+      const cat = cats.find(c => c.id === id);
+      const newName = prompt('Нова назва категорії:', cat?.name);
+      if(newName && cat) {
+        cat.name = newName;
+        saveCategories(cats);
+        renderCategories();
+        updateSelects();
+      }
+    });
+  });
+
+  // Удалить категорию
+  document.querySelectorAll('.delete-cat').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(!confirm('Видалити категорію з усіма послугами?')) return;
+      let cats = getCategories();
+      cats = cats.filter(c => c.id !== btn.dataset.id);
+      saveCategories(cats);
+      renderCategories();
+      updateSelects();
+    });
+  });
+
+  // Редактировать услугу
+  document.querySelectorAll('.edit-sub').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const catId = btn.dataset.cat;
+      const subId = btn.dataset.sub;
+      let cats = getCategories();
+      const cat = cats.find(c => c.id === catId);
+      const sub = cat?.subcategories?.find(s => s.id === subId);
+      const newName = prompt('Нова назва послуги:', sub?.name);
+      const newPrice = prompt('Нова ціна (грн):', sub?.price);
+      if(newName && newPrice && sub) {
+        sub.name = newName;
+        sub.price = parseInt(newPrice);
+        saveCategories(cats);
+        renderCategories();
+        updateSelects();
+      }
+    });
+  });
+
+  // Удалить услугу
+  document.querySelectorAll('.delete-sub').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if(!confirm('Видалити послугу?')) return;
+      const catId = btn.dataset.cat;
+      const subId = btn.dataset.sub;
+      let cats = getCategories();
+      const cat = cats.find(c => c.id === catId);
+      if(cat) {
+        cat.subcategories = cat.subcategories.filter(s => s.id !== subId);
+        saveCategories(cats);
+        renderCategories();
+        updateSelects();
+      }
+    });
+  });
+
+  // Добавить услугу
+  document.querySelectorAll('.add-sub').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const catId = btn.dataset.cat;
+      const nameInput = document.querySelector(`.new-sub-name[data-cat="${catId}"]`);
+      const priceInput = document.querySelector(`.new-sub-price[data-cat="${catId}"]`);
+      const name = nameInput?.value.trim();
+      const price = parseInt(priceInput?.value);
+      if(!name || isNaN(price) || price <= 0) {
+        alert('Введіть назву та ціну');
+        return;
+      }
+      let cats = getCategories();
+      const cat = cats.find(c => c.id === catId);
+      if(cat) {
+        if(!cat.subcategories) cat.subcategories = [];
+        cat.subcategories.push({ id: uid(), name: name, price: price });
+        saveCategories(cats);
+        renderCategories();
+        updateSelects();
+        nameInput.value = '';
+        priceInput.value = '';
+      }
+    });
+  });
+}
+
+// ========== РЕНДЕР ЗАПИСЕЙ ==========
+function renderAppointments() {
+  const tbody = document.querySelector('#apptTable tbody');
+  if(!tbody) return;
+  const appts = getAppts();
+  const date = document.getElementById('calDate')?.value || todayISO();
+  const search = document.getElementById('calSearch')?.value.toLowerCase() || '';
+
+  let filtered = appts.filter(a => a.date === date);
+  if(search) {
+    filtered = filtered.filter(a => a.name.toLowerCase().includes(search) || a.phone.includes(search));
+  }
+
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td>${escapeHtml(a.time || '—')}</td>
+      <td><b>${escapeHtml(a.name)}</b><br><span class="small">${escapeHtml(a.phone)}</span></td>
+      <td>${escapeHtml(a.serviceName)}</td>
+      <td>${a.price} грн</td>
+      <td>${escapeHtml(a.status || 'Заплановано')}</td>
+      <td><button class="btn danger" onclick="deleteAppointment('${a.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function deleteAppointment(id) {
+  if(confirm('Видалити запис?')) {
+    let appts = getAppts();
+    appts = appts.filter(a => a.id !== id);
+    saveAppts(appts);
+    renderAppointments();
+  }
+}
+
+// ========== РЕНДЕР ОНЛАЙН ==========
+function renderOnlineAppointments() {
+  const tbody = document.querySelector('#onTable tbody');
+  if(!tbody) return;
+  const online = getOnline();
+  tbody.innerHTML = online.map(o => `
+    <tr>
+      <td>${o.date}</td>
+      <td>${escapeHtml(o.time)}</td>
+      <td><b>${escapeHtml(o.name)}</b><br>${escapeHtml(o.phone)}</td>
+      <td>${escapeHtml(o.service)}</td>
+      <td>${o.price} грн</td>
+      <td>${escapeHtml(o.status || 'Новий')}</td>
+      <td><button class="btn primary" onclick="moveToCalendar('${o.id}')">📅 В календар</button>
+            <button class="btn danger" onclick="deleteOnline('${o.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function moveToCalendar(id) {
+  let online = getOnline();
+  let appts = getAppts();
+  const item = online.find(o => o.id === id);
+  if(item) {
+    appts.push({
+      id: uid(),
+      date: item.date,
+      time: item.time,
+      name: item.name,
+      phone: item.phone,
+      serviceName: item.service,
+      price: item.price,
+      status: 'Заплановано'
+    });
+    saveAppts(appts);
+    deleteOnline(id);
+    renderAppointments();
+    alert('✅ Додано в календар');
+  }
+}
+
+function deleteOnline(id) {
+  let online = getOnline();
+  online = online.filter(o => o.id !== id);
+  saveOnline(online);
+  renderOnlineAppointments();
+}
+
+// ========== РЕНДЕР МАСТЕРОВ ==========
+function renderMastersTable() {
+  const tbody = document.querySelector('#mTable tbody');
+  if(!tbody) return;
+  const masters = getMasters();
+  tbody.innerHTML = masters.map(m => `
+    <tr>
+      <td><b>${escapeHtml(m.name)}</b></td>
+      <td>${m.start}–${m.end}</td>
+      <td><button class="btn secondary" onclick="editMaster('${m.id}')">✏️</button>
+            <button class="btn danger" onclick="deleteMaster('${m.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function editMaster(id) {
+  let masters = getMasters();
+  const m = masters.find(x => x.id === id);
+  if(m) {
+    const newName = prompt('Ім\'я майстра:', m.name);
+    if(newName) m.name = newName;
+    const newStart = prompt('Початок роботи (HH:MM):', m.start);
+    if(newStart) m.start = newStart;
+    const newEnd = prompt('Кінець роботи (HH:MM):', m.end);
+    if(newEnd) m.end = newEnd;
+    saveMasters(masters);
+    renderMastersTable();
+    updateSelects();
+  }
+}
+
+function deleteMaster(id) {
+  if(!confirm('Видалити майстра?')) return;
+  let masters = getMasters();
+  masters = masters.filter(m => m.id !== id);
+  saveMasters(masters);
+  renderMastersTable();
+  updateSelects();
+}
+
+// ========== РЕНДЕР ОТЗЫВОВ ==========
+function renderReviewsTable() {
+  const tbody = document.getElementById('reviewsTableBody');
+  if(!tbody) return;
+  let reviews = getReviews();
+  const filter = document.getElementById('filterRating')?.value || 'all';
+  const search = document.getElementById('searchReview')?.value.toLowerCase() || '';
+
+  if(filter !== 'all') reviews = reviews.filter(r => r.rating === parseInt(filter));
+  if(search) reviews = reviews.filter(r => r.name.toLowerCase().includes(search) || r.car.toLowerCase().includes(search));
+
+  tbody.innerHTML = reviews.map(r => `
+    <tr>
+      <td>${r.date}</td>
+      <td><b>${escapeHtml(r.name)}</b></td>
+      <td>${escapeHtml(r.car)}</td>
+      <td><span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></td>
+      <td>${escapeHtml(r.text.substring(0,100))}${r.text.length > 100 ? '...' : ''}</td>
+      <td><button class="btn danger" onclick="deleteReview('${r.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function deleteReview(id) {
+  if(confirm('Видалити відгук?')) {
+    let reviews = getReviews();
+    reviews = reviews.filter(r => r.id !== id);
+    saveReviews(reviews);
+    renderReviewsTable();
+  }
+}
+
+// ========== СТАТИСТИКА ==========
+function updateStats() {
+  const appts = getAppts();
+  const uniquePhones = new Set(appts.map(a => a.phone).filter(Boolean));
+  const revenue = appts.filter(a => a.status === 'Завершено').reduce((sum, a) => sum + (a.price || 0), 0);
+  document.getElementById('kClients').textContent = uniquePhones.size;
+  document.getElementById('kRevenue').textContent = revenue.toLocaleString() + ' грн';
+}
+
+// ========== ДОБАВЛЕНИЕ ЗАПИСИ ==========
+document.getElementById('btnAddAppt')?.addEventListener('click', () => {
+  const name = document.getElementById('aName').value.trim();
+  const phone = document.getElementById('aPhone').value.trim();
+  const subSelect = document.getElementById('aSubService');
+  const subId = subSelect.value;
+  const price = parseInt(document.getElementById('aPrice').value);
+  const time = document.getElementById('aTime').value || '09:00';
+  const masterId = document.getElementById('aMaster').value;
+
+  if(!name || !phone) { alert('Заповніть ім\'я та телефон'); return; }
+  if(!subId) { alert('Оберіть послугу'); return; }
+
+  // Находим название услуги
+  const categories = getCategories();
+  let serviceName = '';
+  for(const cat of categories) {
+    const sub = cat.subcategories?.find(s => s.id === subId);
+    if(sub) {
+      serviceName = `${cat.name} → ${sub.name}`;
+      break;
+    }
+  }
+
+  const appts = getAppts();
+  appts.push({
+    id: uid(),
+    date: document.getElementById('calDate').value || todayISO(),
+    time: time,
+    name: name,
+    phone: phone,
+    serviceId: subId,
+    serviceName: serviceName,
+    price: price,
+    masterId: masterId,
+    status: 'Заплановано'
+  });
+  saveAppts(appts);
+
+  document.getElementById('aName').value = '';
+  document.getElementById('aPhone').value = '';
+  document.getElementById('aSubService').value = '';
+  document.getElementById('aPrice').value = '';
+
+  renderAppointments();
+  alert('✅ Запис додано!');
+});
+
+// ========== ДОБАВЛЕНИЕ КАТЕГОРИИ ==========
+document.getElementById('btnAddCategory')?.addEventListener('click', () => {
+  const name = document.getElementById('newCategoryName').value.trim();
+  if(!name) { alert('Введіть назву категорії'); return; }
+  let cats = getCategories();
+  cats.push({ id: uid(), name: name, subcategories: [] });
+  saveCategories(cats);
+  document.getElementById('newCategoryName').value = '';
+  renderCategories();
+  updateSelects();
+});
+
+// ========== ДОБАВЛЕНИЕ МАСТЕРА ==========
+document.getElementById('btnAddMaster')?.addEventListener('click', () => {
+  const name = document.getElementById('mName').value.trim();
+  if(!name) { alert('Введіть ім\'я майстра'); return; }
+  let masters = getMasters();
+  masters.push({
+    id: uid(),
+    name: name,
+    start: document.getElementById('mStart').value,
+    end: document.getElementById('mEnd').value
+  });
+  saveMasters(masters);
+  document.getElementById('mName').value = '';
+  renderMastersTable();
+  updateSelects();
+});
+
+// ========== ОЧИСТКА ВСЕХ ДАННЫХ ==========
+document.getElementById('btnClearAll')?.addEventListener('click', () => {
+  if(confirm('Очистити ВСІ дані?')) {
+    localStorage.clear();
+    initAllData();
+    renderCategories();
+    renderAppointments();
+    renderOnlineAppointments();
+    renderMastersTable();
+    renderReviewsTable();
+    updateSelects();
+    updateStats();
+    alert('✅ Всі дані очищено!');
+  }
+});
+
+// ========== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ==========
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tabview').forEach(v => v.style.display = 'none');
+    btn.classList.add('active');
+    const view = document.getElementById('tab-' + btn.dataset.tab);
+    if(view) view.style.display = 'block';
+    if(btn.dataset.tab === 'reviews') renderReviewsTable();
+    if(btn.dataset.tab === 'stats') updateStats();
+  });
+});
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+document.getElementById('todayBadge').textContent = 'Сьогодні: ' + todayISO();
+document.getElementById('calDate').value = todayISO();
+document.getElementById('onDate').value = todayISO();
+
+document.getElementById('calDate')?.addEventListener('change', renderAppointments);
+document.getElementById('calSearch')?.addEventListener('input', renderAppointments);
+document.getElementById('onDate')?.addEventListener('change', renderOnlineAppointments);
+document.getElementById('onSearch')?.addEventListener('input', renderOnlineAppointments);
+document.getElementById('btnOnRefresh')?.addEventListener('click', renderOnlineAppointments);
+document.getElementById('btnStats')?.addEventListener('click', updateStats);
+document.getElementById('refreshReviewsBtn')?.addEventListener('click', renderReviewsTable);
+document.getElementById('filterRating')?.addEventListener('change', renderReviewsTable);
+document.getElementById('searchReview')?.addEventListener('input', renderReviewsTable);
+
+renderCategories();
+renderAppointments();
+renderOnlineAppointments();
+renderMastersTable();
+renderReviewsTable();
+updateSelects();
+updateStats();
+
+// Глобальные функции для onclick
+window.deleteAppointment = deleteAppointment;
+window.deleteOnline = deleteOnline;
+window.moveToCalendar = moveToCalendar;
+window.editMaster = editMaster;
+window.deleteMaster = deleteMaster;
+window.deleteReview = deleteReview;
+</script>
+</body>
+</html>

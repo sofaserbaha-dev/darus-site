@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARUS — Вхід в адмін панель</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap');
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Montserrat',sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:flex-start;
+background-image:url("img/fon car.jpg");
+background-size:cover;
+background-position:center;
+}
+
+.overlay{
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(255,255,255,0.6);
+}
+
+.login-box{
+position:relative;
+margin-left:120px;
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+.title{
+background:#8b0000;
+color:white;
+font-weight:800;
+font-size:28px;
+padding:18px 26px;
+border-radius:40px;
+width:max-content;
+}
+
+input{
+width:280px;
+padding:14px 18px;
+border-radius:30px;
+border:none;
+font-size:16px;
+outline:none;
+box-shadow:0 6px 18px rgba(0,0,0,0.15);
+}
+
+button{
+background:#8b0000;
+color:white;
+border:none;
+padding:14px 30px;
+border-radius:40px;
+font-size:20px;
+font-weight:700;
+cursor:pointer;
+width:160px;
+}
+
+button:hover{
+background:#a00000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="login-box">
+
+<div class="title">
+Увійдіть в систему
+</div>
+
+<input type="password" id="pin" placeholder="Введіть PIN">
+
+<button onclick="login()">Вхід</button>
+
+</div>
+
+<script>
+
+const ADMIN_PIN = "1234";
+
+function login(){
+
+const pin = document.getElementById("pin").value;
+
+if(pin === ADMIN_PIN){
+
+localStorage.setItem("darus_admin_auth_v1", JSON.stringify({ok:true}));
+
+window.location.href = "admin.html";
+
+}else{
+
+alert("Невірний PIN");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
